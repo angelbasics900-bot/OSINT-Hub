@@ -1,0 +1,7 @@
+OSINT HUB REDIS KEY CONVENTIONS
+
+session:{session_id}
+cache:dns:{domain}
+cache:ip:{address}
+job:{job_id}
+rate:{user_id}

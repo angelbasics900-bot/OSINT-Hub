@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OSINT Hub | Network Monitor</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d19;color:#f5f7ff;font-family:Arial,sans-serif;padding:24px}
+header{color:#48d9e8;letter-spacing:3px;font-size:12px;font-weight:bold}
+h1{font-size:29px;margin-top:30px}
+.card{background:#141d30;border:1px solid #28344e;border-radius:20px;padding:24px;margin-top:20px}
+.gauge{width:190px;height:190px;border:9px solid #252c49;border-top-color:#9b7bff;border-right-color:#48d9e8;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:25px auto}
+.gauge strong{font-size:35px}
+button{background:linear-gradient(110deg,#7856ed,#30baca);border:0;border-radius:12px;padding:15px;color:white;font-weight:bold;width:100%;font-size:14px}
+small{color:#aab6ca}
+</style>
+</head>
+<body>
+<header>OSINT RESEARCH HUB</header>
+<h1>Network Monitor</h1>
+<small>Network performance console</small>
+
+<div class="card">
+  <small>DOWNLOAD SPEED</small>
+  <div class="gauge"><strong id="speed">--</strong></div>
+  <p style="text-align:center;color:#48d9e8">Mbps</p>
+  <button onclick="startTest()">START SPEED TEST</button>
+  <p id="status" style="text-align:center;color:#aab6ca">Ready to test</p>
+</div>
+
+<div class="card">
+  <p>Upload speed <strong id="upload">-- Mbps</strong></p>
+  <p>Latency <strong id="latency">-- ms</strong></p>
+  <p>Test status <strong id="result">Not started</strong></p>
+</div>
+
+<script>
+async function startTest(){
+ const status=document.getElementById("status");
+ const speed=document.getElementById("speed");
+ const result=document.getElementById("result");
+ status.textContent="Testing download connection...";
+ result.textContent="Running";
+ speed.textContent="...";
+ const start=performance.now();
+ try{
+  const response=await fetch(
+   "https://speed.cloudflare.com/__down?bytes=10000000",
+   {cache:"no-store"}
+  );
+  if(!response.ok) throw new Error("Download test unavailable");
+  const data=await response.arrayBuffer();
+  const seconds=(performance.now()-start)/1000;
+  const mbps=((data.byteLength*8)/seconds/1000000).toFixed(2);
+  speed.textContent=mbps;
+  document.getElementById("latency").textContent=
+   (performance.now()-start).toFixed(0)+" ms";
+  status.textContent="Download test complete";
+  result.textContent="Complete";
+ }catch(error){
+  status.textContent=error.message;
+  result.textContent="Failed";
+  speed.textContent="--";
+ }
+}
+</script>
+</body>
+</html>
